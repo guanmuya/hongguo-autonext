@@ -1,0 +1,180 @@
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --muted: #667085;
+  --border: #e4e7ec;
+  --card: #f7f8fa;
+  --green: #16a34a;
+  --green-hover: #15803d;
+  --green-soft: rgba(22, 163, 74, .14);
+  --gray: #98a2b3;
+  --focus: rgba(22, 163, 74, .35);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101418;
+    --fg: #e8edf2;
+    --muted: #8b96a3;
+    --border: #262d36;
+    --card: #161c23;
+    --green: #2ea65a;
+    --green-hover: #36b566;
+    --green-soft: rgba(46, 166, 90, .18);
+    --gray: #6b7684;
+    --focus: rgba(46, 166, 90, .45);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  width: 296px;
+  padding: 14px 14px 12px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 13px/1.5 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.logo {
+  flex: none;
+  border-radius: 8px;
+}
+
+.heading {
+  min-width: 0;
+}
+
+h1 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.meta {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.status {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--gray);
+}
+
+.status[data-state="on"] .dot {
+  background: var(--green);
+  box-shadow: 0 0 0 4px var(--green-soft);
+}
+
+.status-text {
+  min-width: 0;
+}
+
+.status-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.status-desc {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.status-desc:empty {
+  display: none;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--green);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color .15s, opacity .15s, transform .05s;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--green-hover);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus);
+}
+
+.btn:disabled {
+  background: var(--gray);
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+/* 已开启时，按钮变成“关闭自动连播”，使用次要样式 */
+.btn[data-action="off"] {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--fg);
+}
+
+.btn[data-action="off"]:hover:not(:disabled) {
+  background: var(--card);
+}
+
+.hint {
+  margin: 10px 2px 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.hint:empty {
+  display: none;
+}

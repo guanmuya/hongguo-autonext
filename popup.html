@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>红果短剧 · 自动连播</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <img class="logo" src="icons/icon32.png" width="32" height="32" alt="">
+    <div class="heading">
+      <h1>红果短剧 · 自动连播</h1>
+      <p class="meta">v<span id="version">1.1.0</span> · MIT 开源</p>
+    </div>
+  </header>
+
+  <section class="status" id="status" data-state="loading" aria-live="polite">
+    <span class="dot" aria-hidden="true"></span>
+    <div class="status-text">
+      <p class="status-title" id="statusTitle">正在检查当前页面…</p>
+      <p class="status-desc" id="statusDesc"></p>
+    </div>
+  </section>
+
+  <button type="button" class="btn" id="toggleBtn" data-action="on" disabled>正在检查…</button>
+
+  <p class="hint" id="hint">在播放页左下角也可以随时开关；按住胶囊可拖动。</p>
+
+  <script src="popup.js"></script>
+</body>
+</html>

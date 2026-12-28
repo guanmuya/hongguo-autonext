@@ -386,6 +386,25 @@
   }
 
   // ---------------------------------------------------------------------------
+  // 与扩展弹窗通信（篡改猴脚本环境里没有 chrome.runtime，会自动跳过）
+  // ---------------------------------------------------------------------------
+  if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
+    chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'hg-get-state') {
+        sendResponse({ enabled: state.enabled, ep: getEpNum(), player: isPlayerPage() });
+      } else if (msg.type === 'hg-set-enabled') {
+        state.enabled = !!msg.enabled;
+        saveState();
+        ensureUI();
+        updatePill();
+        toast(state.enabled ? '自动连播已开启' : '自动连播已关闭', 1500);
+        sendResponse({ enabled: state.enabled, ep: getEpNum(), player: isPlayerPage() });
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------------------
   // 启动
   // ---------------------------------------------------------------------------
   document.addEventListener('ended', onEnded, true);

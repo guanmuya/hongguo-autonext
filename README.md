@@ -2,7 +2,7 @@
 
 一个轻量的 Chrome / Edge 浏览器扩展（Manifest V3）：在 [红果短剧网页版](https://hongguoduanju.com/) 看剧时，一集播完自动切到下一集并继续播放，不用每次手动点“下一集”。
 
-零权限、零依赖、零网络请求，克隆下来即可加载。
+最小权限、零依赖、零网络请求，克隆下来即可加载；安装或更新后**不用刷新页面**即可使用。
 
 > 习惯用篡改猴？仓库里附了逻辑相同的脚本版本：[`userscript/hongguo-autonext.user.js`](userscript/hongguo-autonext.user.js)。
 
@@ -13,8 +13,9 @@
 - **自动连播**：主播放器播放结束后自动点击“下一集”，并确认新一集确实开始加载/播放，顶部提示“已自动播放第 N 集”。
 - **该停就停**：下一集需要登录、需要在红果 App 内观看、或已是最后一集时，自动停下并给出明确提示，不会反复点击或误跳到别的剧。
 - **可拖动开关**：播放器左下角的“● 自动连播 开 / 关”胶囊，点一下切换，按住可拖到任意位置，开关状态和位置记在浏览器本地。
-- **无权限**：`manifest.json` 不申请任何权限，不加载远程代码，不发送任何网络请求，不收集任何数据。
-- **纯原生**：没有构建步骤、没有第三方依赖，只有 `manifest.json` + `content.js` + 图标。
+- **工具栏弹窗**：点浏览器工具栏的扩展图标，弹窗里直接显示当前状态，并有一个大按钮 **开启自动连播 / 关闭自动连播**；即使页面是在安装扩展之前打开的，点一下按钮就会立即注入生效，**不用按 F5**。
+- **最小权限**：只申请 `scripting` 权限和红果短剧站点的访问权限（用于向已打开的标签页注入脚本），不加载远程代码，不发送任何网络请求，不收集任何数据。
+- **纯原生**：没有构建步骤、没有第三方依赖，只有 `manifest.json` + `content.js` + 弹窗/后台脚本 + 图标。
 
 ## 安装
 
@@ -24,9 +25,9 @@ Chrome / Edge 不允许一键安装商店之外的扩展，需要以“未打包
 2. 地址栏打开 `chrome://extensions/`（Edge 为 `edge://extensions/`）。
 3. 打开右上角的 **开发者模式**。
 4. 点击 **加载未打包的扩展程序**（Load unpacked），选择本仓库根目录（含 `manifest.json` 的那一层文件夹）。
-5. 打开或刷新红果短剧的播放页，播放器左下角出现 **“● 自动连播 开”** 即生效。
+5. 打开红果短剧的播放页，播放器左下角出现 **“● 自动连播 开”** 即生效。**已经打开的页面不用按 F5**：扩展安装或更新时会自动把脚本注入已打开的红果短剧标签页；也可以点工具栏的扩展图标，在弹窗里点 **开启自动连播**。
 
-**更新**：`git pull` 后，在扩展页点击该扩展卡片上的刷新按钮，再刷新播放页。
+**更新**：`git pull` 后，在扩展页点击该扩展卡片上的刷新按钮即可，已打开的红果短剧页面会自动生效，无需刷新。
 
 **卸载**：在扩展页点击“移除”，或在扩展卡片上选择“从 Chrome 中移除”。
 
@@ -38,6 +39,7 @@ Chrome / Edge 不允许一键安装商店之外的扩展，需要以“未打包
 
 | 操作 | 效果 |
 | --- | --- |
+| 点工具栏的扩展图标 | 弹出面板显示当前状态，点 **开启自动连播 / 关闭自动连播** 即可切换；对已打开的红果页面同样立即生效，无需刷新 |
 | 点一下左下角胶囊 | 切换自动连播 **开 / 关**，顶部提示“自动连播已开启 / 已关闭” |
 | 按住胶囊拖动 | 移到任意位置，位置会被记住 |
 | 什么都不用做 | 一集播完自动切到下一集并继续播放 |
@@ -63,6 +65,8 @@ Chrome / Edge 不允许一键安装商店之外的扩展，需要以“未打包
 3. 等待地址变化或登录弹窗出现；地址变化后再确认新一集有可播放的 `<video>`（有 `currentSrc`、可见、`readyState >= 1`、播放器不处于 `xgplayer-ended`）。
 4. 如果新页面持续显示“扫码进入 App 端 / 免费观看完整剧集”浮层超过 1.8 秒，则判断该集需要在 App 内观看，停止并提示。
 5. 只在 `/player/...` 页面生效；开关与位置保存在站点域名的 `localStorage` 中。
+6. **工具栏弹窗**（`popup.js`）打开时读取当前标签页：如果内容脚本还不在（例如页面是在安装扩展之前打开的），就调用 `chrome.scripting.executeScript` 把 `content.js` 注入进去，再通过 `chrome.tabs.sendMessage` 读取 / 切换开关（消息 `hg-get-state`、`hg-set-enabled`）。
+7. **后台 Service Worker**（`background.js`）在扩展安装、更新或浏览器启动时，对已经打开的红果短剧标签页做同样的补注入，所以不用按 F5。
 
 代码**不绕过**任何登录、付费、广告或 DRM，只是模拟用户点击站点自己提供的“下一集”按钮，并读取页面上的可见文字判断当前处于什么状态。
 
@@ -85,8 +89,12 @@ Chrome / Edge 不允许一键安装商店之外的扩展，需要以“未打包
 
 ```text
 .
-├── manifest.json                    # 扩展清单（Manifest V3，零权限）
-├── content.js                       # 内容脚本：自动连播核心 + 开关/提示 UI
+├── manifest.json                    # 扩展清单（Manifest V3）
+├── content.js                       # 内容脚本：自动连播核心 + 开关/提示 UI + 弹窗通信
+├── popup.html                       # 工具栏弹窗：状态显示 + 开启/关闭按钮
+├── popup.css
+├── popup.js
+├── background.js                    # Service Worker：安装/更新后补注入已打开的标签页（免刷新）
 ├── icons/                           # 16 / 32 / 48 / 128 图标
 ├── userscript/
 │   └── hongguo-autonext.user.js     # 同逻辑的篡改猴脚本（可选）
@@ -104,10 +112,12 @@ Chrome / Edge 不允许一键安装商店之外的扩展，需要以“未打包
 
 ## 开发与校验
 
-没有构建步骤：修改 `content.js` 后，在扩展页点击刷新按钮并刷新播放页即可。本地可以这样检查：
+没有构建步骤：修改后在扩展页点击刷新按钮即可（已打开的红果页面会自动重新注入，无需刷新）。本地可以这样检查：
 
 ```bash
 node --check content.js
+node --check popup.js
+node --check background.js
 node --check userscript/hongguo-autonext.user.js
 node -e "JSON.parse(require('fs').readFileSync('manifest.json','utf8')); console.log('manifest ok')"
 ```
@@ -126,4 +136,4 @@ node -e "JSON.parse(require('fs').readFileSync('manifest.json','utf8')); console
 
 ### English
 
-**hongguo-autonext** is a minimal, permission-free Manifest V3 browser extension that adds auto-continuous playback to the [hongguoduanju.com](https://hongguoduanju.com/) web player: when an episode ends, it clicks the site's own “next episode” control, waits for the next episode to be ready, and notifies you when the next episode requires login or the mobile app. It ships a draggable on/off pill, makes no network requests, collects no data, and has no build step or dependencies. Load it unpacked from `chrome://extensions/` by selecting the repository root. A Tampermonkey version with the same logic is included under `userscript/`. Licensed under MIT.
+**hongguo-autonext** is a minimal Manifest V3 browser extension that adds auto-continuous playback to the [hongguoduanju.com](https://hongguoduanju.com/) web player: when an episode ends, it clicks the site's own “next episode” control, waits for the next episode to be ready, and notifies you when the next episode requires login or the mobile app. It ships a draggable on/off pill and a toolbar popup with a one-click on/off button; a tiny service worker injects the script into already-open tabs on install/update, so no page refresh is needed. Permission footprint is limited to `scripting` plus host access to hongguoduanju.com; it makes no network requests, collects no data, and has no build step or dependencies. Load it unpacked from `chrome://extensions/` by selecting the repository root. A Tampermonkey version with the same logic is included under `userscript/`. Licensed under MIT.

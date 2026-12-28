@@ -6,6 +6,20 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-28
+
+### Added
+
+- 工具栏弹窗（`popup.html` / `popup.css` / `popup.js`）：点击浏览器工具栏的扩展图标，即可看到当前页面状态，并用一个大按钮 **开启自动连播 / 关闭自动连播**；在非红果短剧页面会提示并禁用按钮。
+- 免刷新生效：弹窗打开时如果当前页面还没有内容脚本，会调用 `chrome.scripting.executeScript` 直接注入 `content.js` 并读取状态。
+- 后台 Service Worker（`background.js`）：扩展安装、更新或浏览器启动时，自动把内容脚本补注入到已经打开的红果短剧标签页，不用再按 F5。
+- `content.js` 新增与弹窗的消息通信（`hg-get-state`、`hg-set-enabled`）；篡改猴脚本环境里没有 `chrome.runtime`，会自动跳过，核心连播逻辑不变。
+
+### Changed
+
+- `manifest.json`：新增 `action`（工具栏弹窗）与 `background`（Service Worker）；申请最小权限 `scripting` 以及红果短剧站点访问权限（`host_permissions`），用于向已打开的标签页注入脚本。
+- README、PRIVACY、CONTRIBUTING 同步更新权限说明与使用方式。
+
 ## [1.0.0] - 2026-12-28
 
 首个公开版本。
@@ -20,5 +34,6 @@
 - 开源配套文件：README、MIT LICENSE、PRIVACY、CONTRIBUTING、CHANGELOG、`.gitignore`、Issue 模板与 CI 校验。
 - 运行截图：`docs/screenshot.jpg`。
 
-[Unreleased]: https://github.com/guanmuya/hongguo-autonext/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/guanmuya/hongguo-autonext/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/guanmuya/hongguo-autonext/releases/tag/v1.1.0
 [1.0.0]: https://github.com/guanmuya/hongguo-autonext/releases/tag/v1.0.0

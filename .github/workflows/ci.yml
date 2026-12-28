@@ -38,10 +38,15 @@ jobs:
             if (!c.matches || !c.matches.length) throw new Error('content_scripts 缺少 matches');
             for (const js of c.js || []) if (!fs.existsSync(js)) throw new Error('脚本文件不存在: ' + js);
           }
+          if (m.action && m.action.default_popup && !fs.existsSync(m.action.default_popup)) throw new Error('弹窗文件不存在: ' + m.action.default_popup);
+          if (m.background && m.background.service_worker && !fs.existsSync(m.background.service_worker)) throw new Error('后台脚本不存在: ' + m.background.service_worker);
+          for (const file of ['popup.html', 'popup.css', 'popup.js', 'background.js']) if (!fs.existsSync(file)) throw new Error('缺少文件: ' + file);
           console.log('manifest ok:', m.name, m.version);
           "
 
       - name: 语法检查
         run: |
           node --check content.js
+          node --check popup.js
+          node --check background.js
           node --check userscript/hongguo-autonext.user.js
