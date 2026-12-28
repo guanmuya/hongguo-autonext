@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 隐私说明
+    url: https://github.com/guanmuya/hongguo-autonext/blob/main/PRIVACY.md
+    about: 本扩展不收集任何数据，详见隐私说明。

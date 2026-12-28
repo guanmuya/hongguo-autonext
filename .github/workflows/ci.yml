@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: 清单与语法校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 校验 manifest.json
+        run: |
+          node -e "
+          const fs = require('fs');
+          const m = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+          if (m.manifest_version !== 3) throw new Error('manifest_version 必须为 3');
+          for (const k of ['name', 'version', 'description']) if (!m[k]) throw new Error('缺少字段 ' + k);
+          if (!/^\d+\.\d+\.\d+$/.test(m.version)) throw new Error('version 需为 x.y.z 格式');
+          const icons = m.icons || {};
+          for (const size of ['16', '32', '48', '128']) {
+            if (!icons[size]) throw new Error('icons 缺少尺寸 ' + size);
+            if (!fs.existsSync(icons[size])) throw new Error('图标文件不存在: ' + icons[size]);
+          }
+          const cs = m.content_scripts || [];
+          if (!cs.length) throw new Error('缺少 content_scripts');
+          for (const c of cs) {
+            if (!c.matches || !c.matches.length) throw new Error('content_scripts 缺少 matches');
+            for (const js of c.js || []) if (!fs.existsSync(js)) throw new Error('脚本文件不存在: ' + js);
+          }
+          console.log('manifest ok:', m.name, m.version);
+          "
+
+      - name: 语法检查
+        run: |
+          node --check content.js
+          node --check userscript/hongguo-autonext.user.js

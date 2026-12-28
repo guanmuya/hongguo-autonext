@@ -1,0 +1,61 @@
+name: Bug 反馈
+description: 扩展没有按预期工作、提示异常或页面报错
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先确认：扩展已加载并在 `chrome://extensions/` 中启用；加载或更新扩展后已刷新播放页。
+        请勿在 Issue 中粘贴账号、Cookie 或带个人信息的链接。
+  - type: input
+    id: browser
+    attributes:
+      label: 浏览器与版本
+      placeholder: 例如 Chrome 159 / Edge 140 / Windows 11
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: 安装方式
+      options:
+        - Chrome 扩展（加载未打包的扩展程序）
+        - 篡改猴脚本
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 问题描述
+      description: 发生了什么？你期望发生什么？
+      placeholder: 例如：第 2 集播完后没有切到第 3 集，顶部提示“没能切到下一集……”。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开某一集的播放页
+        2. 等待本集播完
+        3. ……
+    validations:
+      required: true
+  - type: input
+    id: episode
+    attributes:
+      label: 剧名与集数 / 是否登录
+      placeholder: 例如：《某某》第 12 集 → 第 13 集，未登录
+  - type: textarea
+    id: extra
+    attributes:
+      label: 截图或补充信息
+      description: 可以直接拖入截图；也可以附上扩展页的错误信息（如果有）。
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认
+      options:
+        - label: 我已经搜索过已有 Issue，没有重复反馈。
+          required: true
