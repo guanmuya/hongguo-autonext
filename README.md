@@ -20,7 +20,7 @@
 
 Chrome / Edge 不允许一键安装商店之外的扩展，需要以“未打包扩展”的形式加载：
 
-1. 下载本仓库：`git clone https://github.com/guanmuya/hongguo-autonext.git`，或在 GitHub 页面选择 **Code → Download ZIP** 后解压。
+1. 下载本仓库：`git clone https://github.com/guanmuya/hongguo-autonext.git`，或在 GitHub 页面选择 **Code → Download ZIP** 后解压；也可以直接下载 [Releases](https://github.com/guanmuya/hongguo-autonext/releases) 中附带的扩展压缩包并解压。
 2. 地址栏打开 `chrome://extensions/`（Edge 为 `edge://extensions/`）。
 3. 打开右上角的 **开发者模式**。
 4. 点击 **加载未打包的扩展程序**（Load unpacked），选择本仓库根目录（含 `manifest.json` 的那一层文件夹）。
